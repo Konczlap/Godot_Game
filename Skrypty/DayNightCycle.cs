@@ -41,6 +41,7 @@ public partial class DayNightCycle : Node2D
 
 		if (_currentMinutes >= 22 * 60)
 		{
+			_delivery.ClearInventory();
 			//_currentMinutes = 6 * 60; // następny dzień od 6:00
 			_currentMinutes = 22 * 60;
 		}
@@ -109,6 +110,8 @@ public partial class DayNightCycle : Node2D
 		{
 			CustomersContainer.Visible = false;
 			PackagesContainer.Visible = false;
+			TurnAreaOnOrOff(PackagesContainer, false);
+			TurnAreaOnOrOff(CustomersContainer, false);
 			
 			// Wyłącz możliwość dostarczania na minimapie
 			_delivery.StopDeliveries();
@@ -137,26 +140,27 @@ public partial class DayNightCycle : Node2D
 		_spawnManager.RandomizeSpawn();
 		
 		// Wyczyść ekwipunek gracza z poprzedniego dnia (nie odkładaj paczek z powrotem na mapę)
-		_delivery.ClearInventory();
-		
-		foreach (Node child in PackagesContainer.GetChildren())
-		{
-			if (child is Node2D item)
-			{
-				//GD.Print("Paczki robią się widoczne");
-				item.Visible = true;
-				var area = item.GetNodeOrNull<Area2D>("Area2D");
-				if (area != null)
-				{
-					area.Monitoring = true;
-					area.Monitorable = true;
-				}
-			}
-			else
-			{
-				//GD.Print("To nie działa :(");
-			}
-		}
+		//_delivery.ClearInventory();
+		TurnAreaOnOrOff(PackagesContainer, true);
+		TurnAreaOnOrOff(CustomersContainer, true);
+		//foreach (Node child in PackagesContainer.GetChildren())
+		//{
+			//if (child is Node2D item)
+			//{
+				////GD.Print("Paczki robią się widoczne");
+				//item.Visible = true;
+				//var area = item.GetNodeOrNull<Area2D>("Area2D");
+				//if (area != null)
+				//{
+					//area.Monitoring = true;
+					//area.Monitorable = true;
+				//}
+			//}
+			//else
+			//{
+				////GD.Print("To nie działa :(");
+			//}
+		//}
 		_delivery.CurrentPackageAmount = 0;
 		_delivery.DeliveredPackagesPerDay = 0;
 		_playerMoney.ZeroingIncomePerDay();
@@ -174,24 +178,26 @@ public partial class DayNightCycle : Node2D
 		CustomersContainer.Visible = true; // TRZEBA PRZEJŚĆ PRZEZ WSZYSTKIE DZIECI I JE WŁĄCZYĆ BO
 		PackagesContainer.Visible = true; // TAKIE WŁĄCZENIE NIE WŁĄCZY TYCH KTÓRE ZOSTAŁY WEWNĄTRZ NICH WYŁĄCZONE
 		//_spawnManager.RandomizeSpawn();
-		foreach (Node child in PackagesContainer.GetChildren())
-		{
-			if (child is Node2D item)
-			{
-				//GD.Print("Paczki robią się widoczne");
-				item.Visible = true;
-				var area = item.GetNodeOrNull<Area2D>("Area2D");
-				if (area != null)
-				{
-					area.Monitoring = true;
-					area.Monitorable = true;
-				}
-			}
-			else
-			{
-				//GD.Print("To nie działa :(");
-			}
-		}
+		TurnAreaOnOrOff(PackagesContainer, true);
+		TurnAreaOnOrOff(CustomersContainer, true);
+		//foreach (Node child in PackagesContainer.GetChildren())
+		//{
+			//if (child is Node2D item)
+			//{
+				////GD.Print("Paczki robią się widoczne");
+				//item.Visible = true;
+				//var area = item.GetNodeOrNull<Area2D>("Area2D");
+				//if (area != null)
+				//{
+					//area.Monitoring = true;
+					//area.Monitorable = true;
+				//}
+			//}
+			//else
+			//{
+				////GD.Print("To nie działa :(");
+			//}
+		//}
 		_delivery.CurrentPackageAmount = 0;
 		_delivery.DeliveredPackagesPerDay = 0;
 		_playerMoney.ZeroingIncomePerDay();
@@ -201,6 +207,28 @@ public partial class DayNightCycle : Node2D
 		
 		_movementScript.CanMove = true;
 		_currentMinutes = 6 * 60; // 6:00 rano
+	}
+	
+	private void TurnAreaOnOrOff(Node2D container, bool isActive)
+	{
+		foreach (Node child in container.GetChildren())
+		{
+			if (child is Node2D item)
+			{
+				//GD.Print("Paczki/Klienci robią się widoczne/nie");
+				item.Visible = isActive;
+				var area = item.GetNodeOrNull<Area2D>("Area2D");
+				if (area != null)
+				{
+					area.Monitoring = isActive;
+					area.Monitorable = isActive;
+				}
+			}
+			else
+			{
+				//GD.Print("To nie działa :(");
+			}
+		}
 	}
 	
 	public int GetDayNumber()
